@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(EDITOR)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  blogPosts    BlogPost[]
+  media        Media[]
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  filename     String
+  originalName String
+  mimeType     String
+  size         Int
+  url          String
+  alt          String?
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+}
+
+model HomePage {
+  id        String   @id @default("home")
+  hero      Json
+  stats     Json
+  sections  Json
+  updatedAt DateTime @updatedAt
+}
+
+model AboutPage {
+  id        String   @id @default("about")
+  hero      Json
+  story     Json
+  mission   Json
+  stats     Json
+  values    Json
+  updatedAt DateTime @updatedAt
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  icon        String?
+  features    String[]
+  featured    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String
+  client      String?
+  category    String?
+  imageUrl    String?
+  link        String?
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  logoUrl   String?
+  website   String?
+  sortOrder Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String?
+  photoUrl  String?
+  linkedIn  String?
+  sortOrder Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Career {
+  id           String   @id @default(cuid())
+  title        String
+  slug         String   @unique
+  location     String?
+  type         String?
+  description  String
+  requirements String[]
+  published    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  excerpt     String?
+  content     String
+  coverImage  String?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  authorId    String?
+  author      User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  service   String?
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ContactSettings {
+  id            String   @id @default("contact")
+  phone         String?
+  email         String?
+  address       String?
+  businessHours String?
+  mapEmbedUrl   String?
+  updatedAt     DateTime @updatedAt
+}
+
+model SeoSettings {
+  id          String   @id @default(cuid())
+  pageKey     String   @unique
+  title       String?
+  description String?
+  keywords    String?
+  ogImage     String?
+  canonical   String?
+  updatedAt   DateTime @updatedAt
+}
+
+model WebsiteSettings {
+  id          String   @id @default("website")
+  siteName    String?
+  tagline     String?
+  logoUrl     String?
+  faviconUrl  String?
+  socialLinks Json?
+  footerText  String?
+  updatedAt   DateTime @updatedAt
+}
